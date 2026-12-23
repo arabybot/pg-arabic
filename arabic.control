@@ -1,0 +1,5 @@
+comment = 'Arabic text and phone numbers: one spelling, one form'
+default_version = '1.0.0'
+encoding = 'UTF8'
+relocatable = false
+superuser = false

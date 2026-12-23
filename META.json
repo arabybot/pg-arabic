@@ -1,0 +1,30 @@
+{
+  "name": "arabic",
+  "abstract": "Arabic text and phone numbers: one spelling for matching and indexes, one form for numbers",
+  "description": "Customer lists from Arab countries hold the same person under several spellings and the same phone number in several forms. This extension gives each of them one form, in SQL and PL/pgSQL only: folding of Arabic letters, vowel signs and digits, phone numbers of the 22 Arab countries, and WhatsApp chat links. The functions are immutable, so indexes and generated columns can use them.",
+  "version": "1.0.0",
+  "maintainer": "ArabyBot <support@arabybot.com>",
+  "license": "mit",
+  "provides": {
+    "arabic": {
+      "abstract": "Arabic text and phone numbers",
+      "file": "sql/arabic--1.0.0.sql",
+      "docfile": "doc/arabic.md",
+      "version": "1.0.0"
+    }
+  },
+  "prereqs": { "runtime": { "requires": { "PostgreSQL": "14.0.0", "plpgsql": 0 } } },
+  "resources": {
+    "homepage": "https://arabybot.com/tools/arab-phone-number-checker?lang=en",
+    "bugtracker": { "web": "https://github.com/arabybot/pg-arabic/issues" },
+    "repository": {
+      "url": "https://github.com/arabybot/pg-arabic.git",
+      "web": "https://github.com/arabybot/pg-arabic",
+      "type": "git"
+    }
+  },
+  "generated_by": "ArabyBot",
+  "release_status": "stable",
+  "tags": ["arabic", "text", "normalization", "search", "phone number", "e164", "whatsapp", "customer data"],
+  "meta-spec": { "version": "1.0.0", "url": "https://pgxn.org/meta/spec.txt" }
+}

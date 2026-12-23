@@ -1,0 +1,36 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  postgres:
+    name: PostgreSQL ${{ matrix.version }}, locale ${{ matrix.locale }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["14", "15", "16", "17", "18", "19"]
+        locale: ["C.UTF-8", "tr_TR.UTF-8"]
+        exclude:
+          - { version: "14", locale: "tr_TR.UTF-8" }
+          - { version: "15", locale: "tr_TR.UTF-8" }
+          - { version: "17", locale: "tr_TR.UTF-8" }
+          - { version: "18", locale: "tr_TR.UTF-8" }
+    container: postgres:${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends make gcc postgresql-server-dev-${{ matrix.version }} locales > /dev/null
+          echo "${{ matrix.locale }} UTF-8" >> /etc/locale.gen; locale-gen > /dev/null
+          chown -R postgres: .
+          su postgres -c "/usr/lib/postgresql/${{ matrix.version }}/bin/initdb -D /tmp/data -E UTF8 --locale=${{ matrix.locale }} > /dev/null"
+          su postgres -c "/usr/lib/postgresql/${{ matrix.version }}/bin/pg_ctl -D /tmp/data -o '-c unix_socket_directories=/var/run/postgresql' -l /tmp/log -w start"
+      - name: Install and test
+        run: |
+          make install
+          su postgres -c "make installcheck" || { cat regression.diffs; echo "=== OUT ==="; cat results/*.out; exit 1; }
