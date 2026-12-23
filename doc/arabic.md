@@ -72,8 +72,10 @@ Full text search uses the Arabic stemmer that PostgreSQL has:
 
 Keep only correct numbers in a column, in one form:
 
-    ALTER TABLE customers ADD CHECK (arabic_phone(phone) = phone);
+    ALTER TABLE customers ADD CHECK (arabic_phone(phone) IS NOT DISTINCT FROM phone);
     INSERT INTO customers (name, phone) VALUES ('هدى', arabic_phone('٠١٠٠ ١٢٣ ٤٥٦٧', 'EG'));
+
+A `CHECK` with `=` would let wrong numbers in: it is content with `NULL`.
 
 One customer for each number, although two people typed it:
 

@@ -1,3 +1,4 @@
+\pset format unaligned
 CREATE EXTENSION arabic;
 -- Names of customers
 SELECT arabic_normalize('مُحَمَّـد  أَحْمَد') = arabic_normalize('محمد احمد') AS same;
@@ -16,12 +17,14 @@ SELECT arabic_whatsapp_link('0100 123 4567', 'EG', ' ') = arabic_whatsapp_link('
 -- In a table: a generated column, an index and a rule
 CREATE TABLE customers (
   name text NOT NULL,
-  phone text CHECK (arabic_phone(phone) = phone),
+  phone text CHECK (arabic_phone(phone) IS NOT DISTINCT FROM phone),
   key text GENERATED ALWAYS AS (arabic_normalize(name)) STORED
 );
 CREATE INDEX customers_name ON customers (arabic_normalize(name));
 INSERT INTO customers SELECT 'عميل ' || n FROM generate_series(1, 5000) AS n;
 INSERT INTO customers VALUES ('أحمد عليّ', arabic_phone('0100 123 4567', 'EG')) RETURNING phone, key = 'احمد علي' AS key;
+INSERT INTO customers VALUES ('هدى');
+\set VERBOSITY terse
 INSERT INTO customers VALUES ('هدى', '0100 123 4567');
 ANALYZE customers;
 EXPLAIN (COSTS OFF) SELECT * FROM customers WHERE arabic_normalize(name) = 'احمد علي';

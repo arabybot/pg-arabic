@@ -256,7 +256,7 @@ BEGIN
       END IF;
       FOREACH mobile IN ARRAY ARRAY[true, false] LOOP
         FOREACH one IN ARRAY tries LOOP
-          IF one ~ CASE WHEN mobile THEN rule.mobile ELSE rule.other END THEN
+          IF one ~ (CASE WHEN mobile THEN rule.mobile ELSE rule.other END) THEN
             phone := '+' || rule.code || one;
             country := rule.country;
             RETURN;

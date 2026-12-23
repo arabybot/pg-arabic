@@ -33,4 +33,4 @@ jobs:
       - name: Install and test
         run: |
           make install
-          su postgres -c "make installcheck" || { cat regression.diffs; echo "=== OUT ==="; cat results/*.out; exit 1; }
+          su postgres -c "make installcheck" || { cat regression.diffs; exit 1; }
