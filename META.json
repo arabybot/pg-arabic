@@ -4,7 +4,7 @@
   "description": "Customer lists from Arab countries hold the same person under several spellings and the same phone number in several forms. This extension gives each of them one form, in SQL and PL/pgSQL only: folding of Arabic letters, vowel signs and digits, phone numbers of the 22 Arab countries, and WhatsApp chat links. The functions are immutable, so indexes and generated columns can use them.",
   "version": "1.0.0",
   "maintainer": "ArabyBot <support@arabybot.com>",
-  "license": "mit",
+  "license": ["mit", "apache_2_0"],
   "provides": {
     "arabic": {
       "abstract": "Arabic text and phone numbers",
