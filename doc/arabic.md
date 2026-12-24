@@ -63,12 +63,16 @@ Find a customer however the name was typed, with an index:
     SELECT * FROM customers
     WHERE arabic_normalize(name) LIKE '%' || arabic_normalize('أحمد') || '%';
 
-Full text search uses the Arabic stemmer that PostgreSQL has:
+Full text search needs nothing from here. The Arabic stemmer of PostgreSQL reads past hamza and vowel signs by itself, and
+finds `مدرسة` in `المدرسة`:
 
-    CREATE INDEX articles_search ON articles USING gin (to_tsvector('arabic', arabic_normalize(body)));
+    CREATE INDEX articles_search ON articles USING gin (to_tsvector('arabic', body));
 
     SELECT title FROM articles
-    WHERE to_tsvector('arabic', arabic_normalize(body)) @@ plainto_tsquery('arabic', arabic_normalize('المدرسة'));
+    WHERE to_tsvector('arabic', body) @@ plainto_tsquery('arabic', 'مدرسة');
+
+Do not put `arabic_normalize` in front of the stemmer. It turns `ة` into `ه`, the stemmer keeps that letter in `المدرسه`, and
+the two words no longer meet.
 
 Keep only correct numbers in a column, in one form:
 
