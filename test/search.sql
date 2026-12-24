@@ -38,6 +38,15 @@ SELECT 'arabic_normalize|' || n || '|' || (arabic_normalize(a) = arabic_normaliz
 -- the Arabic dictionary of the full-text search has a list of words to leave out
 SELECT 'fts word|' || w || '|' || coalesce(nullif(to_tsvector('arabic', w)::text, ''), 'left out') FROM unnest(ARRAY['على', 'علي', 'على حسن', 'هبة', 'هبه', 'أحمد', 'احمد', 'حمد', 'المكتبة', 'مكتبة', 'مكتبات', 'كتاب', 'والكتاب', 'ليلى', 'منى', 'من', 'رضا', 'هدى', 'نور', 'سيدة', 'سيد']) w;
 SELECT 'locale strength used with rules|0|' || ('مُحَمَّد' = 'محمد' COLLATE locale_strength);
+-- PostgreSQL 16 to 18 take the strength neither from the locale nor from the rules, so the vowel signs are made ignorable one by one
+CREATE COLLATION arabic_marks (provider = icu, locale = 'und', deterministic = false,
+  rules = '[strength 1] &[last tertiary ignorable]=\u064B=\u064C=\u064D=\u064E=\u064F=\u0650=\u0651=\u0652=\u0670 &ا=أ=إ=آ=ٱ &ي=ى=ئ &و=ؤ &ه=ة');
+SELECT 'icu rules + marks|' || n || '|' || (a = b COLLATE arabic_marks) FROM pairs ORDER BY n;
+CREATE COLLATION arabic_first (provider = icu, locale = 'und', deterministic = false,
+  rules = '&[first tertiary ignorable]=ً=ٌ=ٍ=َ=ُ=ِ=ّ=ْ=ٰ &ا=أ=إ=آ=ٱ &ي=ى=ئ &و=ؤ &ه=ة');
+SELECT 'icu rules + marks B|' || n || '|' || (a = b COLLATE arabic_first) FROM pairs ORDER BY n;
+SELECT 'taken for the same|' || row_number() OVER () || '|' || x || ' ' || y || ': ar ' || (x = y COLLATE icu_ar_level1) || ', marks ' || (x = y COLLATE arabic_marks) || ', marks B ' || (x = y COLLATE arabic_first)
+  FROM (VALUES ('هبة', 'هبت'), ('سؤال', 'سءال'), ('حسن', 'حسين'), ('على', 'علا'), ('Ahmed', 'ahmed'), ('café', 'cafe'), ('كريم', 'کريم'), ('أَحْمَد', 'احمد'), ('شَّرِيف', 'شريف'), ('عمرو', 'عمر'), ('بيت', 'بيث'), ('ضياء', 'ضيا'), ('ماء', 'ما')) v(x, y);
 SELECT 'rules apart|0|' || string_agg((x = y COLLATE arabic_names)::text, ',') FROM (VALUES ('سالم', 'سليم'), ('على', 'علا'), ('هبة', 'هبي'), ('عمر', 'عمرو'), ('حسن', 'حسين'), ('هدى', 'هدا')) v(x, y);
 SELECT 'order C|0|' || string_agg(w, ' ' ORDER BY w COLLATE "C") FROM unnest(ARRAY['أمل', 'احمد', 'إيمان', 'باسم', 'آمال', 'أحمد', 'اسماء']) w;
 SELECT 'order rules|0|' || string_agg(w, ' ' ORDER BY w COLLATE arabic_names, w COLLATE "C") FROM unnest(ARRAY['أمل', 'احمد', 'إيمان', 'باسم', 'آمال', 'أحمد', 'اسماء']) w;
