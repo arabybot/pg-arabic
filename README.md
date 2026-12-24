@@ -34,6 +34,24 @@ Then `CREATE EXTENSION arabic;` in the database. It asks for no superuser, only 
 On a database that you rent, where you cannot put files on the server, run `sql/arabic--1.0.0.sql` as a script instead: remove
 the line that begins with `\echo`, and write the name of your schema, `public` for example, in place of `@extschema@`.
 
+## Without the extension
+
+If you only need names to match, PostgreSQL 16 and later can learn it with one command. The queries of the application stay as
+they are, and an ordinary index works:
+
+```sql
+CREATE COLLATION arabic_names (provider = icu, locale = 'und', deterministic = false,
+  rules = U&'&[first tertiary ignorable]=\064B=\064C=\064D=\064E=\064F=\0650=\0651=\0652=\0670 &ا=أ=إ=آ=ٱ &ي=ى=ئ &و=ؤ &ه=ة');
+
+ALTER TABLE customers ALTER COLUMN name TYPE text COLLATE arabic_names;
+
+SELECT * FROM customers WHERE name = 'احمد على';   -- finds أحمد علي
+```
+
+[`test/search.sql`](test/search.sql) measures this and nine other ways on PostgreSQL 14 to 19, `unaccent`, `pg_trgm` and the
+Arabic full-text search among them. The table and its limits are in
+[Arabic search in PostgreSQL, measured](https://arabybot.com/reports/arabic-search-postgresql?lang=en).
+
 ## Tests
 
 `make installcheck` runs the examples and 8,000 random texts and numbers. Their answers come from

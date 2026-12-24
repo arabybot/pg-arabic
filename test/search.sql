@@ -21,11 +21,11 @@ CREATE COLLATION icu_ar_level1 (provider = icu, locale = 'ar-u-ks-level1', deter
 -- 2. PostgreSQL 16 and later: a collation with rules of its own. The first rule makes the vowel signs ignorable,
 --    the others give letters that people write for one another the same weight
 CREATE COLLATION arabic_names (provider = icu, locale = 'und', deterministic = false,
-  rules = '&[first tertiary ignorable]=ً=ٌ=ٍ=َ=ُ=ِ=ّ=ْ=ٰ &ا=أ=إ=آ=ٱ &ي=ى=ئ &و=ؤ &ه=ة');
+  rules = U&'&[first tertiary ignorable]=\064B=\064C=\064D=\064E=\064F=\0650=\0651=\0652=\0670 &ا=أ=إ=آ=ٱ &ي=ى=ئ &و=ؤ &ه=ة');
 
 -- 3. Every version: one built-in function. A sign with no partner at the same place of the second list is removed
 CREATE FUNCTION one_spelling(text) RETURNS text IMMUTABLE STRICT PARALLEL SAFE LANGUAGE sql AS
-  $$SELECT translate($1, 'أإآٱىئؤة٠١٢٣٤٥٦٧٨٩ًٌٍَُِّْٰـ', 'ااااييوه0123456789')$$;
+  $$SELECT translate($1, U&'أإآٱىئؤة٠١٢٣٤٥٦٧٨٩\0640\064B\064C\064D\064E\064F\0650\0651\0652\0670', 'ااااييوه0123456789')$$;
 
 SELECT '=|' || n || '|' || (a = b) FROM pairs ORDER BY n;
 SELECT 'ILIKE|' || n || '|' || (a ILIKE b) FROM pairs ORDER BY n;
@@ -56,7 +56,7 @@ SELECT 'strength in the rules|0|' || ('مُحَمَّد' = 'محمد' COLLATE in
 -- An ordinary user, a table of 200,000 names, and the query that the application already has
 CREATE ROLE app; GRANT CREATE, USAGE ON SCHEMA public TO app; SET ROLE app;
 CREATE COLLATION public.arabic_app (provider = icu, locale = 'und', deterministic = false,
-  rules = '&[first tertiary ignorable]=ً=ٌ=ٍ=َ=ُ=ِ=ّ=ْ=ٰ &ا=أ=إ=آ=ٱ &ي=ى=ئ &و=ؤ &ه=ة');
+  rules = U&'&[first tertiary ignorable]=\064B=\064C=\064D=\064E=\064F=\0650=\0651=\0652=\0670 &ا=أ=إ=آ=ٱ &ي=ى=ئ &و=ؤ &ه=ة');
 CREATE TABLE people (id int, name text);
 INSERT INTO people SELECT i, (ARRAY['أحمد', 'محمد', 'فاطمة', 'هبة', 'على', 'إيمان', 'سالم'])[1 + i % 7] || ' ' || (ARRAY['حسن', 'علي', 'إبراهيم', 'السيد', 'عبده'])[1 + i % 5] || ' ' || i FROM generate_series(1, 200000) i;
 CREATE TABLE people_f AS SELECT * FROM people;
