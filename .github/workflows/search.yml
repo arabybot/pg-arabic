@@ -29,5 +29,8 @@ jobs:
         run: |
           su postgres -c "createdb search && psql -d search -qc 'CREATE EXTENSION arabic' && psql -d search -f test/search.sql" > /tmp/out.txt 2>&1 || true
           cat /tmp/out.txt
-          # the whole answer as one note, so that it can be read without signing in
-          echo "::notice title=PostgreSQL ${{ matrix.version }}::$(sed 's/%/%25/g' /tmp/out.txt | awk '{printf "%s%%0A", $0}')"
+          # the whole answer as notes of 40 lines, so that it can be read without signing in
+          split -l 40 -d /tmp/out.txt /tmp/part-
+          for part in /tmp/part-*; do
+            echo "::notice title=PostgreSQL ${{ matrix.version }} ${part##*-}::$(cut -c1-300 "$part" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          done
